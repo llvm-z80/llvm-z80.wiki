@@ -1,6 +1,6 @@
 # FAQ
 ## Q. Wait, is this project vibe-coded?
-Yes, in the sense of how "vibe-coding" is defined.
+Yes, in the sense of how "vibe-coding" is defined. (though not entirely written that way)
 
 Developing a new LLVM backend typically requires a senior compiler engineer well-versed in LLVM to work full-time for at least six months. LLVM-Z80 does not have the luxury of such corporate sponsorship or large-scale community backing. Over the past 15 years, there have been numerous attempts to write an LLVM-Z80 backend, yet none have reached a production-ready state.
 

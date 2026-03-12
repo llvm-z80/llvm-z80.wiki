@@ -1,6 +1,3 @@
----
-
-<sub><font color="gray">
 LLVM is a trademark of the LLVM Foundation.
 Zilog and Z80 are registered trademarks of Littelfuse, Inc.
 Use of these names is for identification and compatibility purposes only.

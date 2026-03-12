@@ -23,9 +23,9 @@ Currently, the backend handles most Generic Opcodes generated from C code withou
 However, it is not yet "flawless." There are still technical hurdles, such as certain data types (f64) that are not yet supported, and there are likely latent bugs or edge cases we have yet to uncover. That said, even in its current state, LLVM-Z80 demonstrates superior code generation compared to most other "experimental" LLVM backends.
 
 ## Q. How 'Stable' is LLVM-Z80?
-To be honest, the project is still in an unstable state, and I cannot guarantee flawless operation across all scenarios. At this stage, the only thing I can guarantee is that the C code included in our test suite compiles perfectly and functions as intended.
+To be honest, the project is still in an unstable state, and I cannot guarantee flawless operation across all scenarios. At this stage, the only thing We can guarantee is that the C code included in our test suite compiles perfectly and functions as intended.
 
-As the saying goes, "Program testing can be used to show the presence of bugs, but never to show their absence." LLVM-Z80 is still in its early stages, and because I am continuously introducing aggressive optimizations, it should not be expected to work perfectly in every situation.
+As the saying goes, "Program testing can be used to show the presence of bugs, but never to show their absence." LLVM-Z80 is still in its early stages, and because We are continuously introducing aggressive optimizations, it should not be expected to work perfectly in every situation.
 
 ## Q. How 'Efficient' is LLVM-Z80?
 As of this writing, the benchmark comparison with SDCC is as follows:

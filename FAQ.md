@@ -23,7 +23,7 @@ Currently, the backend handles most Generic Opcodes generated from C code withou
 However, it is not yet "flawless." There are still technical hurdles, such as certain data types (f64) that are not yet supported, and there are likely latent bugs or edge cases we have yet to uncover. That said, even in its current state, LLVM-Z80 demonstrates superior code generation compared to most other "experimental" LLVM backends.
 
 ## Q. How 'Stable' is LLVM-Z80?
-To be honest, the project is still in an unstable state, and I cannot guarantee flawless operation across all scenarios. At this stage, the only thing We can guarantee is that the C code included in our test suite compiles perfectly and functions as intended.
+To be honest, the project is still in an unstable state, and we cannot guarantee flawless operation across all scenarios. At this stage, the only thing we can guarantee is that the C code included in our test suite compiles perfectly and functions as intended.
 
 As the saying goes, "Program testing can be used to show the presence of bugs, but never to show their absence." LLVM-Z80 is still in its early stages, and because we are continuously introducing aggressive optimizations, it should not be expected to work perfectly in every situation.
 
@@ -60,4 +60,4 @@ Speed wins:      Clang=7  SDCC=3  Tie=0
 
 In general, LLVM-Z80 tends to generate faster execution speeds at the cost of a larger binary size compared to SDCC. This is primarily because LLVM's optimization passes are fundamentally tuned for performance (execution speed) rather than code density (binary size)—[a characteristic also observed in the LLVM-MOS project.](https://thred.github.io/c-bench-64/)
 
-However, We are fully aware that binary size is a critical factor in embedded projects. I am committed to continuously refining our optimization strategies to improve code density without sacrificing performance.
+However, we are fully aware that binary size is a critical factor in embedded projects. We are committed to continuously refining our optimization strategies to improve code density without sacrificing performance.

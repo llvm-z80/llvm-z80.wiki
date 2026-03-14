@@ -43,7 +43,7 @@ elf2rel input.a output.lib
 
 
 ### Method 3. Use `rel2elf`
-`elf2rel` converts SDCC `.rel` to the ELF object
+`rel2elf` converts SDCC `.rel` to the ELF object
 
 lld is a more modern linker than sdldz80, so this is useful when you want features like precise dead code elimination.
 

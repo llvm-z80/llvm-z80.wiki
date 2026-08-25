@@ -33,29 +33,29 @@ As of this writing, the benchmark comparison with SDCC is as follows:
 Z80 Compiler Benchmark: Clang vs SDCC
 ======================================
 Target:   z80
-Build:    /home/zlfn/Main/llvm-z80/build
-SDCC:     mcs51/z80/z180/r2k/r2ka/r3ka/sm83/tlcs90/ez80_z80/z80n/r800/ds390/pic16/pic14/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/f8 4.5.0 #15242 (Linux)
-Opt:      O2
+Build:    /home/zlfn/Main/llvm-z80-22/build
+SDCC:     mcs51/z80/z180/r2k/r2ka/r3ka/r4k/r5k/r6k/sm83/tlcs90/ez80/z80n/r800/ds390/pic16/pic14/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/f8/f8l 4.6.0 #16555 (Linux)
+Opt:      Os
 
   Benchmark               Opt     Clang    SDCC      Clang     SDCC  Winner
                                 (bytes) (bytes)    (T-cyc)  (T-cyc)
   ---------------------------   ------- -------   -------- --------  ----------
-  bench_hash_crc          O2    2657 B   996 B    23908 T   37054 T  Size:SDCC Spd:Clang
-  bench_i16_arith         O2    1199 B   807 B    12631 T   10595 T  SDCC
-  bench_i32_arith         O2    2543 B  1944 B    51851 T   82139 T  Size:SDCC Spd:Clang
-  bench_i64_arith         O2    5209 B  4528 B   311788 T 7694897 T  Size:SDCC Spd:Clang
-  bench_i8_arith          O2     686 B   598 B     5793 T    8714 T  Size:SDCC Spd:Clang
-  bench_large_func        O2    2084 B  1996 B    17311 T   18658 T  Size:SDCC Spd:Clang
-  bench_regpressure       O2     684 B   613 B     3642 T    3357 T  SDCC
-  bench_rotate            O2     384 B   363 B     2391 T    3247 T  Size:SDCC Spd:Clang
-  bench_sort              O2    3148 B  1851 B    16390 T   39662 T  Size:SDCC Spd:Clang
-  bench_string            O2    1724 B   992 B    26314 T   24017 T  SDCC
+  bench_hash_crc          Os    1469 B  1018 B    32414 T   37813 T  Size:SDCC Spd:Clang
+  bench_i16_arith         Os    1020 B   837 B    13454 T   10961 T  SDCC
+  bench_i32_arith         Os    2586 B  1983 B    62974 T   87717 T  Size:SDCC Spd:Clang
+  bench_i64_arith         Os    5259 B  5112 B   479857 T 5553953 T  Size:SDCC Spd:Clang
+  bench_i8_arith          Os     680 B   613 B     6080 T    8731 T  Size:SDCC Spd:Clang
+  bench_large_func        Os    1994 B  1802 B    16919 T   17781 T  Size:SDCC Spd:Clang
+  bench_regpressure       Os     706 B   640 B     3682 T    3445 T  SDCC
+  bench_rotate            Os     183 B   366 B      860 T    3214 T  Clang
+  bench_sort              Os    1955 B  1760 B    36351 T   37870 T  Size:SDCC Spd:Clang
+  bench_string            Os    1226 B  1002 B    17558 T   24276 T  Size:SDCC Spd:Clang
 
 ======================================
 Total: 10 comparisons (0 errors)
 
-Code size wins:  Clang=0  SDCC=10  Tie=0
-Speed wins:      Clang=7  SDCC=3  Tie=0
+Code size wins:  Clang=1  SDCC=9  Tie=0
+Speed wins:      Clang=8  SDCC=2  Tie=0
 ```
 
 In general, LLVM-Z80 tends to generate faster execution speeds at the cost of a larger binary size compared to SDCC. This is primarily because LLVM's optimization passes are fundamentally tuned for performance (execution speed) rather than code density (binary size)—[a characteristic also observed in the LLVM-MOS project.](https://thred.github.io/c-bench-64/)

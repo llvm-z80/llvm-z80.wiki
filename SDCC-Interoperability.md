@@ -31,7 +31,7 @@ clang --target=z80-unknown-none-sdcc -c -O1 input.c -o output.rel
 ### Method 2. Use `elf2rel`
 `elf2rel` converts Z80 ELF object files to the SDCC `.rel` (ASxxxx XL4)
 
-This is useful when you want to use an SDCC ecosystem linker that supports certain functions, such as ROM backing, or when you want to link the result of frontend that only supports ELF output with SDCC.
+This is useful when you want to use an SDCC ecosystem linker that supports certain functions, such as ROM banking, or when you want to link the result of frontend that only supports ELF output with SDCC.
 
 ```bash
 # Single object conversion

@@ -1,6 +1,6 @@
 Hand-written Z80 assembly rarely uses stack frames. Locals live at fixed addresses, and a routine reads them with a single absolute load. C compilers instead build a stack frame on every call, and on a CPU without proper SP-relative addressing this is expensive: every local access needs an address computation through HL or IX first.
 
-Static frame allocation closes this gap. When the compiler can prove that a function will never have two activations alive at the same time, its entire frame (locals and register spill slots) is moved out of the stack and placed at a fixed address chosen at link time. The prologue and epilogue disappear, and every slot access becomes a direct absolute load or store, exactly like the hand-written code. The same technique is used by [llvm-mos](https://llvm-mos.org) for the 6502, where it is called the static stack.
+Static frame allocation closes this gap. When the compiler can prove that a function will never have two activations alive at the same time, its entire frame (locals and register spill slots) is moved out of the stack and placed at a fixed address chosen at link time. The prologue and epilogue disappear, and every slot access becomes a direct absolute load or store. The same technique is used by [llvm-mos](https://llvm-mos.org) for the 6502, where it is called the static stack.
 
 This is enabled by default on both Z80 and SM83.
 

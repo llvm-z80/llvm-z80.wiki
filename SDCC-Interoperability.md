@@ -27,7 +27,7 @@ __attribute__((target("no-static-frame")))
 void on_timer(void) { ... }
 ```
 
-Skipping this does not produce a link error; the program just corrupts its own memory when the interrupt fires at the wrong moment. Calls in the other direction (LLVM code calling SDCC routines) need nothing.
+Skipping this does not produce a link error, but the program will corrupt its own memory when the interrupt fires at the wrong moment. Calls in the other direction (LLVM code calling SDCC routines) need nothing.
 
 ## Cross Linking
 SDCC utilizes `sdasz80` and `sdldz80` to build C code into the `.rel` format, whereas LLVM-Z80 typically uses `llvm-mc` and `lld` to produce ELF files. Since `lld` does not recognize the `.rel` format and `sdldz80` cannot parse ELF files, a specific procedure is required to link the output from these two compilers

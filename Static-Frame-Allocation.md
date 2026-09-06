@@ -43,7 +43,7 @@ _tick:                          _tick:
                                     ret
 ```
 
-The frame of `tick` became a two-byte region named `L_tick.frame` inside a single module-wide block, and both the prologue and the IX indexing are gone.
+The frame of `tick` became a two-byte region named `L_tick.frame`, and both the prologue and the IX indexing are gone.
 
 ## Which functions qualify
 

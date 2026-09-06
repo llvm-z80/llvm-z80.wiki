@@ -71,7 +71,7 @@ All static frames live in one private block, `__static_frames`, laid out by walk
 
 `update` and `draw` are both called only from `main`, so they are never active at the same time and their frames share the same offsets. `shared` can be reached through either one, so it must sit after the deeper of the two paths. The total is 12 bytes, the cost of the worst-case call chain (`main` > `update` > `shared`), which is exactly what a stack would have needed at its deepest point. Static frames trade no memory for their speed; they only fix the addresses.
 
-Each function's region gets a symbol named after it (`_tick` owns `L_tick.frame`), so the map file shows where every frame landed. Frames of interrupt handlers and their exclusive callees are placed after this region, since a handler can interleave with any point of the layout above.
+Frames of interrupt handlers and their exclusive callees are placed after this region, since a handler can interleave with any point of the layout above.
 
 ## Per-target behavior
 
@@ -80,8 +80,8 @@ On **Z80**, every register class has a direct absolute load and store (`ld a,(nn
 On **SM83**, only the accumulator has an absolute form. An 8-bit slot is therefore a clean win, but a 16-bit slot must materialize its address with `ld hl, nn` (3 bytes), one byte more per access than the stack's `ldhl sp, e`. The backend decides per slot:
 
 * 8-bit slots always go static.
-* 16-bit slots go static in a speed build (`-O1`/`-O2`), where the trade only ever costs bytes, never cycles.
-* In a size build (`-Os`/`-Oz`), 16-bit slots stay on the stack once their extra address bytes would outweigh the removed stack pointer adjustment.
+* At `-O1`/`-O2`, 16-bit slots go static too. This is always at least as fast, at the cost of some code size.
+* At `-Os`/`-Oz`, 16-bit slots stay on the stack when their extra address bytes would exceed what removing the stack pointer adjustment saves.
 
 So an SM83 function compiled at `-Os` may end up with a mixed frame: its 8-bit slots at fixed addresses and its 16-bit slots still on the stack. This is intentional.
 
@@ -99,7 +99,7 @@ void vblank_callback(void) {
 
 The attribute keeps the function itself and **everything reachable from it** on the stack, since any of that code may run concurrently with the rest of the program. There is no need to annotate the callees.
 
-**This is a correctness contract, not a tuning knob.** If foreign code re-enters a function that received a static frame, the second activation silently overwrites the first one's locals. If any code outside the module (assembly vectors, an SDCC interrupt routine, an RTOS task switcher) can call into your LLVM-compiled functions, the entry points must carry this attribute.
+**This is a correctness contract, not a tuning knob.** Consider a function with a static frame that the main program is currently executing. If an assembly interrupt handler now calls that same function, both calls share the one fixed frame, and the interrupt's call destroys the locals of the interrupted one. The compiler prevents this for interrupt handlers it can see, but an interrupt written in assembly, compiled by SDCC, or an RTOS switching tasks is invisible to it. Any function that such code calls must carry this attribute.
 
 Interrupt handlers compiled in the same module and carrying the `interrupt` attribute need nothing: the analysis models them as separate execution contexts on its own.
 
@@ -113,5 +113,3 @@ Because the `interrupt` attribute only becomes visible to the analysis when the 
 |---|---|
 | `-mllvm -z80-static-frames=false` | Disable the optimization globally. |
 | `__attribute__((target("no-static-frame")))` | Keep one function and its whole call tree on the stack. |
-
-The optimization is also inactive at `-O0`, and a function with a variable-length array, `alloca`, or a taken frame address keeps its stack frame regardless.

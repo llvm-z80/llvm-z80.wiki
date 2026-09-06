@@ -55,5 +55,16 @@ rel2elf input.rel output.o
 rel2elf input.lib output.a
 ```
 
+### Interrupts and Static Frames
+LLVM-Z80 places the frames of provably non-reentrant functions at fixed addresses (see [Static Frame Allocation](Static-Frame-Allocation)). The analysis behind this can only see LLVM-compiled code, so an SDCC `__interrupt` routine or a hand-written assembly vector is invisible to it. If such a routine calls into an LLVM-compiled function, the entry point **must** be marked so that it and everything it calls keep ordinary stack frames:
+
+```c
+/* Called from an SDCC interrupt routine. */
+__attribute__((target("no-static-frame")))
+void on_timer(void) { ... }
+```
+
+Skipping this does not produce a link error. The program simply corrupts its own memory when the interrupt fires at the wrong moment, so treat the attribute as part of the linking contract whenever SDCC-side interrupt code calls LLVM-side functions. Calls in the other direction (LLVM code calling SDCC routines) need nothing.
+
 ### Technical Note
 LLVM-Z80 and SDCC utilize different runtimes, primarily because LLVM-Z80 follows the GCC runtime naming conventions while SDCC uses its own proprietary system. Furthermore, LLVM-Z80 runtimes are built from the ground up using the `__sdcccall(1)` convention, whereas SDCC runtimes use `__sdcccall(0)` and exhibit various discrepancies, such as a lack of strict IEEE-754 compliance. Consequently, when cross-linking LLVM-Z80 and SDCC binaries, **both runtimes must be linked simultaneously.** Although we are considering adding SDCC runtime compatibility to LLVM-Z80 or implementing GCC-style runtime support in SDCC to mitigate the resulting increase in binary size, you must currently link both runtimes for now.

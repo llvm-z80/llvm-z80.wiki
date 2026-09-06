@@ -5,7 +5,7 @@ Static frame allocation closes this gap. When the compiler can prove that a func
 
 This is enabled by default on both Z80 and SM83.
 
-## Example
+### Example
 
 ```c
 int counter;

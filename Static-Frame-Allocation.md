@@ -58,7 +58,7 @@ Since the analysis only sees one module at a time, its reach grows with how much
 
 ## Frame layout
 
-All static frames live in one private block, `__static_frames`, laid out by walking the call graph in topological order. A function's frame is placed after the frames of everything that can call it, so any chain of simultaneously active functions occupies disjoint memory, while functions that can never be active at the same time overlap:
+Static frames are laid out by walking the call graph in topological order. A function's frame is placed after the frames of everything that can call it, so any chain of simultaneously active functions occupies disjoint memory, while functions that can never be active at the same time overlap:
 
 ```
         main                 offset       0       4           10  12
@@ -99,7 +99,7 @@ void vblank_callback(void) {
 
 The attribute keeps the function itself and **everything reachable from it** on the stack, since any of that code may run concurrently with the rest of the program. There is no need to annotate the callees.
 
-**This is a correctness contract, not a tuning knob.** Consider a function with a static frame that the main program is currently executing. If an assembly interrupt handler now calls that same function, both calls share the one fixed frame, and the interrupt's call destroys the locals of the interrupted one. The compiler prevents this for interrupt handlers it can see, but an interrupt written in assembly, compiled by SDCC, or an RTOS switching tasks is invisible to it. Any function that such code calls must carry this attribute.
+Consider a function with a static frame that the main program is currently executing. If an assembly interrupt handler now calls that same function, both calls share the one fixed frame, and the interrupt's call destroys the locals of the interrupted one. The compiler prevents this for interrupt handlers it can see, but an interrupt written in assembly, compiled by SDCC, or an RTOS switching tasks is invisible to it. **Any function that such code calls must carry this attribute.** Forgetting it does not cause a build error; it corrupts memory at runtime.
 
 Interrupt handlers compiled in the same module and carrying the `interrupt` attribute need nothing: the analysis models them as separate execution contexts on its own.
 

@@ -22,23 +22,15 @@ _tick:                          _tick:
     add  hl, hl                     push ix
     ld   (L_tick.frame), hl         ld   ix, 0
     ld   bc, (L_tick.frame)         add  ix, sp
-    ld   hl, _counter               push af
-    ld   e, (hl)                    add  hl, hl
-    inc  hl                         ld   (ix - 2), l
-    ld   d, (hl)                    ld   (ix - 1), h
-    ex   de, hl                     ld   c, (ix - 2)
-    add  hl, bc                     ld   b, (ix - 1)
-    ex   de, hl                     ld   hl, _counter
-    ld   hl, _counter               ld   e, (hl)
-    ld   (hl), e                    inc  hl
-    inc  hl                         ld   d, (hl)
-    ld   (hl), d                    ex   de, hl
-    ret                             add  hl, bc
-                                    ex   de, hl
-                                    ld   hl, _counter
-                                    ld   (hl), e
-                                    inc  hl
-                                    ld   (hl), d
+    ld   hl, (_counter)             push af
+    add  hl, bc                     add  hl, hl
+    ld   (_counter), hl             ld   (ix - 2), l
+    ret                             ld   (ix - 1), h
+                                    ld   c, (ix - 2)
+                                    ld   b, (ix - 1)
+                                    ld   hl, (_counter)
+                                    add  hl, bc
+                                    ld   (_counter), hl
                                     ld   sp, ix
                                     pop  ix
                                     ret

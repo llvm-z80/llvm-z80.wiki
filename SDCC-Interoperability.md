@@ -1,8 +1,6 @@
 ## Calling Convention
 LLVM-Z80 is designed to adhere to SDCC calling conventions as closely as possible. By default, Clang utilizes the `__sdcccall(1)` convention, with the legacy `__sdcccall(0)` available as an optional alternative. For detailed descriptions of each convention, please refer the [SDCC Compiler User Guide](https://sdcc.sourceforge.net/doc/sdccman.pdf).
 
-z88dk/Dynamic C compatible conventions, such as `__z88dk_callee`, are not supported at this time.
-
 ### Usage
 To ensure Clang functions are compatible with `__sdcccall(0)`, you can specify the attribute as shown below. Please note that **since this is a non-standard C syntax, the syntax differs from SDCC**. For `__sdcccall(1)`, no additional attributes are required.
 ```c

@@ -28,36 +28,38 @@ To be honest, the project is still in an unstable state, and we cannot guarantee
 As the saying goes, "Program testing can be used to show the presence of bugs, but never to show their absence." LLVM-Z80 is still in its early stages, and because we are continuously introducing aggressive optimizations, it should not be expected to work perfectly in every situation.
 
 ## Q. How 'Efficient' is LLVM-Z80?
-As of this writing, the benchmark comparison with SDCC is as follows:
+As of this writing, (v24.0.0git) the [stdcbench](https://github.com/llvm-z80/stdcbench) comparison with SDCC is as follows:
 ```
-Z80 Compiler Benchmark: Clang vs SDCC
+Z80 stdcbench c90base  Os, 1 iteration
 ======================================
-Target:   z80
-Build:    /home/zlfn/Main/llvm-z80-22/build
-SDCC:     mcs51/z80/z180/r2k/r2ka/r3ka/r4k/r5k/r6k/sm83/tlcs90/ez80/z80n/r800/ds390/pic16/pic14/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/f8/f8l 4.6.0 #16555 (Linux)
-Opt:      Os
-
-  Benchmark               Opt     Clang    SDCC      Clang     SDCC  Winner
-                                (bytes) (bytes)    (T-cyc)  (T-cyc)
-  ---------------------------   ------- -------   -------- --------  ----------
-  bench_hash_crc          Os    1469 B  1018 B    32414 T   37813 T  Size:SDCC Spd:Clang
-  bench_i16_arith         Os    1020 B   837 B    13454 T   10961 T  SDCC
-  bench_i32_arith         Os    2586 B  1983 B    62974 T   87717 T  Size:SDCC Spd:Clang
-  bench_i64_arith         Os    5259 B  5112 B   479857 T 5553953 T  Size:SDCC Spd:Clang
-  bench_i8_arith          Os     680 B   613 B     6080 T    8731 T  Size:SDCC Spd:Clang
-  bench_large_func        Os    1994 B  1802 B    16919 T   17781 T  Size:SDCC Spd:Clang
-  bench_regpressure       Os     706 B   640 B     3682 T    3445 T  SDCC
-  bench_rotate            Os     183 B   366 B      860 T    3214 T  Clang
-  bench_sort              Os    1955 B  1760 B    36351 T   37870 T  Size:SDCC Spd:Clang
-  bench_string            Os    1226 B  1002 B    17558 T   24276 T  Size:SDCC Spd:Clang
-
+clang:  --target=z80 -Os -c -nostdlib -ffreestanding -std=c99 -DSTDCBENCH_ITERATIONS=1
+sdcc:   -mz80 --std-c11 -S --opt-code-size -DSTDCBENCH_ITERATIONS=1
 ======================================
-Total: 10 comparisons (0 errors)
+ Compiler  Size (B)      Cycles  Checks
+ clang         5004  69,117,641  ok
+ sdcc          5000  93,767,343  ok
 
-Code size wins:  Clang=1  SDCC=9  Tie=0
-Speed wins:      Clang=8  SDCC=2  Tie=0
+  Size: sdcc by 0.1% over clang (smaller)
+  Speed: clang by 26.3% over sdcc (faster)
+
+stdcbench OK
+```
+```
+Z80 stdcbench c90base  O2, 1 iteration
+======================================
+clang:  --target=z80 -O2 -c -nostdlib -ffreestanding -std=c99 -DSTDCBENCH_ITERATIONS=1
+sdcc:   -mz80 --std-c11 -S --opt-code-speed -DSTDCBENCH_ITERATIONS=1
+======================================
+ Compiler  Size (B)       Cycles  Checks
+ clang         5266   55,126,230  ok
+ sdcc          5373  101,933,926  ok
+
+  Size: clang by 2.0% over sdcc (smaller)
+  Speed: clang by 45.9% over sdcc (faster)
+
+stdcbench OK
 ```
 
-In general, LLVM-Z80 tends to generate faster execution speeds at the cost of a larger binary size compared to SDCC. This is primarily because LLVM's optimization passes are fundamentally tuned for performance (execution speed) rather than code density (binary size)—[a characteristic also observed in the LLVM-MOS project.](https://thred.github.io/c-bench-64/)
+According to current benchmark data, LLVM-Z80 generates code of similar size to SDCC, but performs significantly faster.
 
-However, we are fully aware that binary size is a critical factor in embedded projects. We are committed to continuously refining our optimization strategies to improve code density without sacrificing performance.
+However, in use cases outside the benchmarks, it may sometimes compile inefficiently. The project is continuously identifying and fixing these cases.

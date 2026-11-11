@@ -1,14 +1,14 @@
 # FAQ
 ## Q. Wait, is this project vibe-coded?
-Yes, in the sense of how "vibe-coding" is defined. (though not entirely written that way)
+It's true that LLVM-Z80 has had a lot of help from AI. It's fair to say the early versions of LLVM-Z80 code were, to some degree, "vibe-coded".
 
-Developing a new LLVM backend typically requires a senior compiler engineer well-versed in LLVM to work full-time for at least six months. LLVM-Z80 does not have the luxury of such corporate sponsorship or large-scale community backing. Over the past 15 years, there have been numerous attempts to write an LLVM-Z80 backend, yet none have reached a production-ready state.
+However, we are gradually refactoring that early, unreviewed code, and recent changes are merged only after human review. "AI-assisted" is probably the best term for how this project is developed.
 
-In this context, AI is "immensely" helpful. LLMs can navigate the grueling debugging loops of Assembly and MIR (Machine Intermediate Representation) far faster than a human—at least in my experience. Without LLMs, this project would neither have started nor reached its current level of maturity.
+AI is *overwhelmingly* helpful for compiler backend development. LLMs can track down complex codegen bugs and inefficient code remarkably quickly, and they are quite good at writing test cases for bugs and features.
 
-To ensure reliability, I leverage the fact that the Z80 is easily emulated on modern systems; the project is reinforced by extensive dynamic testing, a vast suite of test cases, and rigorous manual code reviews. Using AI is not a violation of [LLVM AI Tool Use Policy](https://llvm.org/docs/AIToolPolicy.html) as long as the author fully understands and takes responsibility for the code.
+Of course, AI makes plenty of mistakes. But the Z80 code is very easy to test, and we take advantage of that to verify the code carefully and formally. For example, LLVM-Z80’s runtime functions and peephole optimizations are formally proven using [alive2](https://github.com/AliveToolkit/alive2) and a helper tool called [z80-lift](https://github.com/llvm-z80/z80-lift). Although much of the development relies on AI, we are confident that LLVM-Z80 is well verified and well tested (in some cases, even better than in-tree targets!).
 
-If you are strictly looking for a "human-exclusive, handcrafted" compiler, you may find [SDCC](https://sdcc.sourceforge.net/), [Z88dk](https://z88dk.org/site/), or [Dynamic C](https://hub.digi.com/support/products/dynamic-c/) more to your liking.
+This use of AI does not violate the [LLVM AI Tool Use Policy](https://llvm.org/docs/AIToolPolicy.html), and nearly every actively developed Z80 compiler today (SDCC, 80cc, uc80, ...) takes a fairly permissive stance on AI.
 
 ## Q. Are there any plans to upstream this?
 As of this writing, LLVM-Z80 consists of approximately +35,000 lines of diff in the Z80 backend itself, +600 lines in the Clang frontend, +800 lines in the LLVM Core, and about +15,000 lines of test code.

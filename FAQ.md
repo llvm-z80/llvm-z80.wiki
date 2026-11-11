@@ -11,16 +11,27 @@ Of course, AI makes plenty of mistakes. But the Z80 code is very easy to test, a
 This use of AI does not violate the [LLVM AI Tool Use Policy](https://llvm.org/docs/AIToolPolicy.html), and nearly every actively developed Z80 compiler today (SDCC, 80cc, uc80, ...) takes a fairly permissive stance on AI.
 
 ## Q. Are there any plans to upstream this?
-As of this writing, LLVM-Z80 consists of approximately +35,000 lines of diff in the Z80 backend itself, +600 lines in the Clang frontend, +800 lines in the LLVM Core, and about +15,000 lines of test code.
+As of this writing, LLVM-Z80 differs from upstream LLVM as follows:
+| Component | Path | Lines added |
+|-----------|------|-------------|
+| Z80 backend | `llvm/lib/Target/Z80` | ~29,800 |
+| Runtime library | `compiler-rt/lib/builtins/{z80,sm83}` | ~16,500 |
+| Clang frontend | `clang/` | ~1,300 |
+| LLVM Core | `llvm/` (outside the backend) | ~570 |
+| lld | `lld/ELF` | ~250 |
+| Regression tests | `llvm/test`, `clang/test`, `lld/test` | ~12,600 |
+| End-to-end tests | `z80-test/e2e`, `z80-test/torture` | ~15,000 |
 
-The modifications to the Clang frontend are essential for supporting the Z80 backend, including the definition of the ABI, targets, and calling conventions. Most of the LLVM Core patches are derived from the LLVM-MOS project. These include optimizations for architectures with extreme register pressure (while AVR has 32 general-purpose registers, MOS has only 3, and the Z80 has 8, excluding shadow registers) and various bug fixes exposed by operating LLVM in such constrained environments. Our long-term goal is to contribute the more generalized patches back to LLVM and reduce the diff with the upstream.
+We are very much in favor of upstreaming the Z80 backend in the long run. We are deliberately conservative about modifying upstream code, and whenever possible we keep sending target-independent changes, such as bug fixes, upstream to keep the gap with upstream LLVM as small as possible.
 
-While the ultimate goal is integration with the LLVM upstream, I am uncertain if this is currently feasible. The Z80 is not a commercially critical target, and it remains to be seen whether the LLVM maintainers will be willing to accept this fork.
+For now, however, we are not pursuing upstreaming, for two reasons. First, the Z80 backend changes very often, and it's hard to follow the upstream release cycle (twice a year). Second, there are not yet enough reviewers to review and maintain the Z80 backend.
+
+Once the Z80 backend has stabilized and gained a large enough community, we may be able to submit an RFC to add Z80 to upstream LLVM... someday!
 
 ## Q. How 'Complete' is LLVM-Z80?
-Currently, the backend handles most Generic Opcodes generated from C code without major issues. More importantly, we have successfully compiled the entire Rust Core library.
+LLVM-Z80 reliably compiles almost any C code for the Z80, and it is stable enough to be used from other frontends such as Rust and Zig. It is not perfect yet, though. There may be bugs we have not found, and some features that Z80 development usually needs are not finished yet.
 
-However, it is not yet "flawless." There are still technical hurdles, such as certain data types (f64) that are not yet supported, and there are likely latent bugs or edge cases we have yet to uncover. That said, even in its current state, LLVM-Z80 demonstrates superior code generation compared to most other "experimental" LLVM backends.
+If you run into a bug or need a feature, feel free to ask in [Issues](https://github.com/llvm-z80/llvm-z80/issues) or [Discussions](https://github.com/llvm-z80/llvm-z80/discussions)!
 
 ## Q. How 'Stable' is LLVM-Z80?
 To be honest, the project is still in an unstable state, and we cannot guarantee flawless operation across all scenarios. At this stage, the only thing we can guarantee is that the C code included in our test suite compiles perfectly and functions as intended.
@@ -29,37 +40,15 @@ As the saying goes, "Program testing can be used to show the presence of bugs, b
 
 ## Q. How 'Efficient' is LLVM-Z80?
 As of this writing, (v24.0.0git) the [stdcbench](https://github.com/llvm-z80/stdcbench) comparison with SDCC is as follows:
-```
-Z80 stdcbench c90base  Os, 1 iteration
-======================================
-clang:  --target=z80 -Os -c -nostdlib -ffreestanding -std=c99 -DSTDCBENCH_ITERATIONS=1
-sdcc:   -mz80 --std-c11 -S --opt-code-size -DSTDCBENCH_ITERATIONS=1
-======================================
- Compiler  Size (B)      Cycles  Checks
- clang         5004  69,117,641  ok
- sdcc          5000  93,767,343  ok
 
-  Size: sdcc by 0.1% over clang (smaller)
-  Speed: clang by 26.3% over sdcc (faster)
+| Target | Optimized for | Size: SDCC | Size: LLVM-Z80 | Δ | Cycles: SDCC | Cycles: LLVM-Z80 | Δ |
+|--------|---------------|-----------:|---------------:|--:|-------------:|-----------------:|--:|
+| Z80  | Size (`-Os`)  | 4,746 | 5,018 | +5.7%  | 87,727,448  | 69,007,826 | -21.3% |
+|      | Speed (`-O2`) | 4,774 | 5,301 | +11.0% | 85,960,468  | 55,052,341 | -36.0% |
+| SM83 | Size (`-Os`)  | 5,193 | 5,157 | -0.7%  | 104,307,816 | 85,178,716 | -18.3% |
+|      | Speed (`-O2`) | 5,187 | 5,618 | +8.3%  | 101,055,368 | 65,243,172 | -35.4% |
 
-stdcbench OK
-```
-```
-Z80 stdcbench c90base  O2, 1 iteration
-======================================
-clang:  --target=z80 -O2 -c -nostdlib -ffreestanding -std=c99 -DSTDCBENCH_ITERATIONS=1
-sdcc:   -mz80 --std-c11 -S --opt-code-speed -DSTDCBENCH_ITERATIONS=1
-======================================
- Compiler  Size (B)       Cycles  Checks
- clang         5266   55,126,230  ok
- sdcc          5373  101,933,926  ok
 
-  Size: clang by 2.0% over sdcc (smaller)
-  Speed: clang by 45.9% over sdcc (faster)
+According to the benchmark results, LLVM-Z80 generally produces code that is larger than SDCC's but considerably faster. Thanks to LLVM's optimizer, LLVM-Z80 does far better global optimization than other Z80 compilers. Local optimizations and size optimization, however, still have room for improvement.
 
-stdcbench OK
-```
-
-According to current benchmark data, LLVM-Z80 generates code of similar size to SDCC, but performs significantly faster.
-
-However, in use cases outside the benchmarks, it may sometimes compile inefficiently. The project is continuously identifying and fixing these cases.
+We are working to fix these inefficiencies across a wide range of benchmarks. If there is code you would like to see optimized better, feel free to report it in [Issues](https://github.com/llvm-z80/llvm-z80/issues).
